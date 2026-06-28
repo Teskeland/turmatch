@@ -43,6 +43,13 @@
   font-size: 18px;
 }
 
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
 .app-logo {
   position: relative;
   width: 88px;
@@ -290,6 +297,16 @@
 .pill-button--primary {
   background: linear-gradient(135deg, #8e52ff, #c752ff);
   box-shadow: 0 16px 32px rgba(142, 82, 255, 0.3);
+}
+
+.pill-button--ghost {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.pill-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
 }
 
 .profile-card {
@@ -1347,6 +1364,183 @@
   gap: 6px;
   color: #aaa4b5;
   font-size: 13px;
+}
+
+.registration-form,
+.success-panel {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 22px;
+  padding: 16px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.035)),
+    rgba(16, 18, 27, 0.84);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.24);
+}
+
+.registration-form {
+  display: grid;
+  gap: 13px;
+}
+
+.registration-form label,
+.registration-form fieldset {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  color: #aaa4b5;
+  font-size: 13px;
+}
+
+.registration-form label:not(.consent-row) > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 0 12px;
+  color: #c9c2d6;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.registration-form label:not(.consent-row) > span input {
+  min-height: 42px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.registration-form legend {
+  margin-bottom: 8px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.registration-grid {
+  display: grid;
+  grid-template-columns: 0.7fr 1fr;
+  gap: 10px;
+}
+
+.choice-grid,
+.plan-choice-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice-grid button,
+.plan-choice-grid button {
+  min-height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 0 12px;
+  color: #d6d0df;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  font-weight: 760;
+}
+
+.choice-grid button.is-active,
+.plan-choice-grid button.is-active {
+  border-color: rgba(255, 91, 145, 0.62);
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(142, 82, 255, 0.75), rgba(255, 79, 137, 0.72));
+}
+
+.plan-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.plan-choice-grid button {
+  display: grid;
+  align-content: center;
+  min-height: 64px;
+  border-radius: 16px;
+  text-align: left;
+}
+
+.plan-choice-grid strong,
+.plan-choice-grid span {
+  display: block;
+}
+
+.plan-choice-grid span {
+  color: #bdb7c7;
+  font-size: 11px;
+}
+
+.consent-row {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+
+.consent-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: #ff4f89;
+}
+
+.consent-row > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ddd7e8;
+  line-height: 1.35;
+}
+
+.success-panel {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.success-panel > span {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 24px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #8e52ff, #ff4f89);
+  box-shadow: 0 18px 44px rgba(255, 79, 137, 0.28);
+}
+
+.success-panel h2,
+.success-panel p {
+  margin: 0;
+}
+
+.success-panel h2 {
+  color: #ffffff;
+  font-size: 22px;
+}
+
+.success-panel p {
+  color: #aaa4b5;
+}
+
+.registration-summary {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  border-radius: 16px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.registration-summary b {
+  color: #ffffff;
+}
+
+.registration-summary small {
+  color: #aaa4b5;
 }
 
 .upload-card {

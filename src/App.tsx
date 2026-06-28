@@ -12,6 +12,7 @@ import { MatchesPage } from './pages/MatchesPage'
 import { MessagesPage } from './pages/MessagesPage'
 import { NotificationsPage } from './pages/NotificationsPage'
 import { ProfilePage } from './pages/ProfilePage'
+import { RegistrationPage } from './pages/RegistrationPage'
 import type { AppRoute } from './types'
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '')
@@ -69,7 +70,7 @@ function Prototype({ path, navigate }: PrototypeProps) {
     if (path.startsWith('/explore') || path.startsWith('/group') || path.startsWith('/groups')) return '/explore'
     if (path.startsWith('/messages')) return '/messages'
     if (path.startsWith('/notifications')) return '/notifications'
-    if (path.startsWith('/profile')) return '/profile'
+    if (path.startsWith('/profile') || path.startsWith('/register')) return '/profile'
     return '/for-deg'
   }, [path])
 
@@ -82,6 +83,14 @@ function Prototype({ path, navigate }: PrototypeProps) {
             Finn mennesker. Del interesser. Skap <span>ekte forbindelser.</span>
           </h1>
           <p>Oppdag personer og fellesskap som matcher dine interesser.</p>
+          <div className="landing-actions">
+            <button className="pill-button pill-button--primary" type="button" onClick={() => navigate('/register')}>
+              Registrer deg
+            </button>
+            <button className="pill-button pill-button--ghost" type="button" onClick={() => navigate('/admin')}>
+              Admin
+            </button>
+          </div>
         </div>
       </header>
 
@@ -110,6 +119,7 @@ function RenderRoute({ path, navigate }: PrototypeProps) {
   if (path.startsWith('/messages')) return <MessagesPage path={path} navigate={navigate} />
   if (path.startsWith('/notifications')) return <NotificationsPage navigate={navigate} />
   if (path.startsWith('/profile')) return <ProfilePage navigate={navigate} />
+  if (path.startsWith('/register')) return <RegistrationPage navigate={navigate} />
 
   return <ForYouPage navigate={navigate} />
 }

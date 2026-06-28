@@ -37,6 +37,9 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
         <div className="quick-panel">
           <button type="button">Synlighet</button>
           <button type="button">Varsler</button>
+          <button type="button" onClick={() => navigate('/register')}>
+            Registrering
+          </button>
           <button type="button" onClick={() => navigate('/admin')}>
             Admin
           </button>
