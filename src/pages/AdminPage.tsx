@@ -8,16 +8,10 @@ import {
   UsersRound,
 } from 'lucide-react'
 import { useState } from 'react'
-import {
-  adminStats,
-  adminUsers,
-  ads,
-  groups,
-  memberships,
-  reportedPosts,
-} from '../data/mockData'
-import type { Ad, AdminUser, Group, MembershipTier, ReportedPost } from '../types'
+import { memberships } from '../data/mockData'
+import type { Ad, MembershipTier } from '../types'
 import { AppLogo } from '../components/AppLogo'
+import { useAppState } from '../state/useAppState'
 
 const adminSections = [
   { tab: 'Dashboard', slug: 'dashboard' },
@@ -69,7 +63,7 @@ export function AdminPage({ path, navigate }: AdminPageProps) {
             <h1>{activeTab}</h1>
             {notice ? <p>{notice}</p> : null}
           </div>
-          <button className="pill-button pill-button--primary" type="button" onClick={() => setNotice('Endringer lagret i mock-admin')}>
+          <button className="pill-button pill-button--primary" type="button" onClick={() => setNotice('Endringer er lagret i app-state')}>
             Lagre endringer
           </button>
         </header>
@@ -90,13 +84,20 @@ function resolveAdminTab(path: string): AdminTab {
 }
 
 function Dashboard() {
+  const { state, adminUsers } = useAppState()
+  const membershipDistribution = {
+    Gratis: adminUsers.filter((user) => user.membership === 'Gratis').length,
+    Pluss: adminUsers.filter((user) => user.membership === 'Pluss').length,
+    Premium: adminUsers.filter((user) => user.membership === 'Premium').length,
+  }
+  const totalUsers = Math.max(adminUsers.length, 1)
   const stats = [
-    ['Antall brukere', adminStats.users.toLocaleString('nb-NO'), UsersRound],
-    ['Nye brukere siste 7 dager', adminStats.newUsers7Days.toLocaleString('nb-NO'), BarChart3],
-    ['Antall grupper', adminStats.groups.toString(), LayoutDashboard],
-    ['Antall matcher', adminStats.matches.toLocaleString('nb-NO'), UsersRound],
-    ['Rapporterte brukere/innlegg', adminStats.reports.toString(), ShieldAlert],
-    ['Aktive annonser', adminStats.activeAds.toString(), Megaphone],
+    ['Antall brukere', adminUsers.length.toLocaleString('nb-NO'), UsersRound],
+    ['Nye brukere siste 7 dager', adminUsers.filter((user) => user.createdAt === new Intl.DateTimeFormat('nb-NO', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date())).length.toString(), BarChart3],
+    ['Antall grupper', state.groups.length.toString(), LayoutDashboard],
+    ['Antall matcher', state.matches.length.toLocaleString('nb-NO'), UsersRound],
+    ['Rapporterte brukere/innlegg', state.reportedPosts.length.toString(), ShieldAlert],
+    ['Aktive annonser', state.ads.filter((ad) => ad.status === 'Aktiv').length.toString(), Megaphone],
   ] as const
 
   return (
@@ -116,16 +117,18 @@ function Dashboard() {
       <section className="admin-panel">
         <div className="section-heading">
           <h2>Fordeling medlemskap</h2>
-          <span>Mockdata</span>
+          <span>Live app-state</span>
         </div>
         <div className="membership-bars">
-          {Object.entries(adminStats.membershipDistribution).map(([tier, value]) => (
+          {Object.entries(membershipDistribution).map(([tier, count]) => {
+            const value = Math.round((count / totalUsers) * 100)
+            return (
             <div key={tier}>
               <span>{tier}</span>
               <b>{value}%</b>
               <i style={{ width: `${value}%` }} />
             </div>
-          ))}
+          )})}
         </div>
       </section>
     </>
@@ -133,11 +136,7 @@ function Dashboard() {
 }
 
 function UsersTable({ setNotice }: { setNotice: (notice: string) => void }) {
-  const [users, setUsers] = useState(adminUsers)
-
-  const updateUser = (userId: string, updates: Partial<AdminUser>) => {
-    setUsers((items) => items.map((user) => (user.id === userId ? { ...user, ...updates } : user)))
-  }
+  const { adminUsers, updateAdminUser, deleteAdminUser } = useAppState()
 
   return (
     <section className="admin-panel">
@@ -155,14 +154,14 @@ function UsersTable({ setNotice }: { setNotice: (notice: string) => void }) {
             </tr>
           </thead>
           <tbody>
-            {users.map((user) => (
+            {adminUsers.map((user) => (
               <tr key={user.id}>
                 <td>{user.name}</td>
                 <td>{user.email}</td>
                 <td>
                   <select
                     value={user.membership}
-                    onChange={(event) => updateUser(user.id, { membership: event.target.value as MembershipTier })}
+                    onChange={(event) => updateAdminUser(user.id, { membership: event.target.value as MembershipTier })}
                     aria-label={`Endre medlemskap for ${user.name}`}
                   >
                     {Object.keys(memberships).map((tier) => (
@@ -179,7 +178,7 @@ function UsersTable({ setNotice }: { setNotice: (notice: string) => void }) {
                   <button
                     type="button"
                     onClick={() => {
-                      updateUser(user.id, { status: user.status === 'Aktiv' ? 'Deaktivert' : 'Aktiv' })
+                      updateAdminUser(user.id, { status: user.status === 'Aktiv' ? 'Deaktivert' : 'Aktiv' })
                       setNotice(`${user.name} ble oppdatert`)
                     }}
                   >
@@ -188,8 +187,8 @@ function UsersTable({ setNotice }: { setNotice: (notice: string) => void }) {
                   <button
                     type="button"
                     onClick={() => {
-                      setUsers((items) => items.filter((item) => item.id !== user.id))
-                      setNotice(`${user.name} ble slettet fra mocklisten`)
+                      deleteAdminUser(user.id)
+                      setNotice(`${user.name} ble slettet`)
                     }}
                     aria-label={`Slett ${user.name}`}
                   >
@@ -206,11 +205,7 @@ function UsersTable({ setNotice }: { setNotice: (notice: string) => void }) {
 }
 
 function GroupsTable({ setNotice }: { setNotice: (notice: string) => void }) {
-  const [adminGroups, setAdminGroups] = useState<Group[]>(groups)
-
-  const updateGroup = (groupId: string, updates: Partial<Group>) => {
-    setAdminGroups((items) => items.map((group) => (group.id === groupId ? { ...group, ...updates } : group)))
-  }
+  const { state, createGroup, updateGroup, deleteGroup } = useAppState()
 
   return (
     <section className="admin-panel">
@@ -219,20 +214,8 @@ function GroupsTable({ setNotice }: { setNotice: (notice: string) => void }) {
         <button
           type="button"
           onClick={() => {
-            setAdminGroups((items) => [
-              {
-                ...groups[0],
-                id: `new-${items.length}`,
-                name: 'Ny testgruppe',
-                category: 'Natur',
-                memberCount: 0,
-                members: '0 medlemmer',
-                createdAt: '26.06.2026',
-                status: 'Aktiv',
-              },
-              ...items,
-            ])
-            setNotice('Ny gruppe ble opprettet i mock-admin')
+            createGroup({ name: 'Ny testgruppe', category: 'Natur', description: 'Opprettet fra admin' })
+            setNotice('Ny gruppe ble opprettet')
           }}
         >
           Opprett gruppe
@@ -251,7 +234,7 @@ function GroupsTable({ setNotice }: { setNotice: (notice: string) => void }) {
             </tr>
           </thead>
           <tbody>
-            {adminGroups.map((group) => (
+            {state.groups.map((group) => (
               <tr key={group.id}>
                 <td>{group.name}</td>
                 <td>{group.category}</td>
@@ -274,7 +257,7 @@ function GroupsTable({ setNotice }: { setNotice: (notice: string) => void }) {
                   <button
                     type="button"
                     onClick={() => {
-                      setAdminGroups((items) => items.filter((item) => item.id !== group.id))
+                      deleteGroup(group.id)
                       setNotice(`${group.name} ble slettet`)
                     }}
                     aria-label={`Slett ${group.name}`}
@@ -292,11 +275,7 @@ function GroupsTable({ setNotice }: { setNotice: (notice: string) => void }) {
 }
 
 function PostsTable({ setNotice }: { setNotice: (notice: string) => void }) {
-  const [posts, setPosts] = useState(reportedPosts)
-
-  const updatePost = (postId: string, updates: Partial<ReportedPost>) => {
-    setPosts((items) => items.map((post) => (post.id === postId ? { ...post, ...updates } : post)))
-  }
+  const { state, updateReportedPost, deleteReportedPost } = useAppState()
 
   return (
     <section className="admin-panel">
@@ -312,7 +291,7 @@ function PostsTable({ setNotice }: { setNotice: (notice: string) => void }) {
             </tr>
           </thead>
           <tbody>
-            {posts.map((post) => (
+            {state.reportedPosts.map((post) => (
               <tr key={post.id}>
                 <td>{post.author}</td>
                 <td>{post.group}</td>
@@ -321,16 +300,16 @@ function PostsTable({ setNotice }: { setNotice: (notice: string) => void }) {
                   <span className="status-pill">{post.status}</span>
                 </td>
                 <td className="action-cell">
-                  <button type="button" onClick={() => updatePost(post.id, { status: 'Godkjent' })}>
+                  <button type="button" onClick={() => updateReportedPost(post.id, { status: 'Godkjent' })}>
                     Godkjenn
                   </button>
-                  <button type="button" onClick={() => updatePost(post.id, { status: 'Skjult' })}>
+                  <button type="button" onClick={() => updateReportedPost(post.id, { status: 'Skjult' })}>
                     Skjul
                   </button>
                   <button
                     type="button"
                     onClick={() => {
-                      setPosts((items) => items.filter((item) => item.id !== post.id))
+                      deleteReportedPost(post.id)
                       setNotice(`Innlegg fra ${post.author} ble slettet`)
                     }}
                   >
@@ -347,24 +326,22 @@ function PostsTable({ setNotice }: { setNotice: (notice: string) => void }) {
 }
 
 function AdsPanel({ setNotice }: { setNotice: (notice: string) => void }) {
-  const [adminAds, setAdminAds] = useState<Ad[]>(ads)
+  const { state, createAd, toggleAdStatus } = useAppState()
   const [title, setTitle] = useState('Ny kampanje')
   const [placement, setPlacement] = useState<Ad['placement']>('Utforsk')
 
-  const createAd = () => {
-    setAdminAds((items) => [
-      {
-        ...ads[0],
-        id: `ad-${Date.now()}`,
+  const submitAd = () => {
+    createAd({
         title,
         placement,
         status: 'Aktiv',
         description: 'Kort annonsetekst som passer i appfeeden.',
+        image:
+          'https://images.unsplash.com/photo-1520256862855-398228c41684?auto=format&fit=crop&w=800&q=85',
+        link: 'https://example.com',
         startDate: '26.06.2026',
         endDate: '26.07.2026',
-      },
-      ...items,
-    ])
+    })
     setNotice(`${title} ble opprettet`)
   }
 
@@ -415,7 +392,7 @@ function AdsPanel({ setNotice }: { setNotice: (notice: string) => void }) {
             </select>
           </label>
         </div>
-        <button className="pill-button pill-button--primary" type="button" onClick={createAd}>
+        <button className="pill-button pill-button--primary" type="button" onClick={submitAd}>
           Opprett annonse
         </button>
       </section>
@@ -423,10 +400,10 @@ function AdsPanel({ setNotice }: { setNotice: (notice: string) => void }) {
       <section className="admin-panel">
         <div className="section-heading">
           <h2>Aktive plasseringer</h2>
-          <span>{adminAds.length} annonser</span>
+          <span>{state.ads.length} annonser</span>
         </div>
         <div className="admin-ad-list">
-          {adminAds.map((ad) => (
+          {state.ads.map((ad) => (
             <article key={ad.id}>
               <img src={ad.image} alt="" />
               <div>
@@ -436,13 +413,7 @@ function AdsPanel({ setNotice }: { setNotice: (notice: string) => void }) {
               <button
                 className={`status-pill ${ad.status === 'Aktiv' ? 'is-active' : ''}`}
                 type="button"
-                onClick={() =>
-                  setAdminAds((items) =>
-                    items.map((item) =>
-                      item.id === ad.id ? { ...item, status: item.status === 'Aktiv' ? 'Inaktiv' : 'Aktiv' } : item,
-                    ),
-                  )
-                }
+                onClick={() => toggleAdStatus(ad.id)}
               >
                 {ad.status}
               </button>

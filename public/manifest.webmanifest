@@ -1,0 +1,20 @@
+{
+  "name": "Turmatch",
+  "short_name": "Turmatch",
+  "description": "Finn mennesker, del interesser og skap ekte forbindelser.",
+  "start_url": "/turmatch/",
+  "scope": "/turmatch/",
+  "display": "standalone",
+  "background_color": "#080910",
+  "theme_color": "#0b0d14",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/turmatch/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["social", "lifestyle"]
+}

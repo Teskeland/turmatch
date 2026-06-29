@@ -1,6 +1,5 @@
 import { Bell, CalendarDays, Heart, MessageCircle, UsersRound } from 'lucide-react'
-import { useState } from 'react'
-import { notifications } from '../data/mockData'
+import { useAppState } from '../state/useAppState'
 
 interface NotificationsPageProps {
   navigate: (path: string) => void
@@ -23,7 +22,7 @@ const routes = {
 }
 
 export function NotificationsPage({ navigate }: NotificationsPageProps) {
-  const [readIds, setReadIds] = useState<string[]>([])
+  const { state, markNotificationRead } = useAppState()
 
   return (
     <section className="screen">
@@ -36,16 +35,16 @@ export function NotificationsPage({ navigate }: NotificationsPageProps) {
       </header>
 
       <div className="list-stack">
-        {notifications.map((notification) => {
+        {state.notifications.map((notification) => {
           const Icon = icons[notification.type]
-          const isUnread = notification.unread && !readIds.includes(notification.id)
+          const isUnread = notification.unread && !state.readNotificationIds.includes(notification.id)
 
           return (
             <button
               className={`notification-row ${isUnread ? 'is-unread' : ''}`}
               type="button"
               onClick={() => {
-                setReadIds((ids) => [...ids, notification.id])
+                markNotificationRead(notification.id)
                 navigate(routes[notification.type])
               }}
               key={notification.id}

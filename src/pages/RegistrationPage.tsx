@@ -12,6 +12,7 @@ import {
 import { useMemo, useState } from 'react'
 import { memberships } from '../data/mockData'
 import type { MembershipTier } from '../types'
+import { useAppState } from '../state/useAppState'
 
 interface RegistrationPageProps {
   navigate: (path: string) => void
@@ -29,6 +30,7 @@ const interestOptions = [
 ]
 
 export function RegistrationPage({ navigate }: RegistrationPageProps) {
+  const { registerUser } = useAppState()
   const [name, setName] = useState('Julie Nilsen')
   const [email, setEmail] = useState('julie@example.com')
   const [password, setPassword] = useState('turmatch2026')
@@ -101,7 +103,18 @@ export function RegistrationPage({ navigate }: RegistrationPageProps) {
         className="registration-form"
         onSubmit={(event) => {
           event.preventDefault()
-          if (canSubmit) setSubmitted(true)
+          if (canSubmit) {
+            registerUser({
+              name,
+              email,
+              password,
+              age: Number(age),
+              location,
+              interests,
+              membership,
+            })
+            setSubmitted(true)
+          }
         }}
       >
         <label>
@@ -193,6 +206,9 @@ export function RegistrationPage({ navigate }: RegistrationPageProps) {
 
         <button className="pill-button pill-button--primary" type="submit" disabled={!canSubmit}>
           Opprett konto
+        </button>
+        <button className="inline-link-button" type="button" onClick={() => navigate('/login')}>
+          Jeg har allerede konto
         </button>
       </form>
     </section>

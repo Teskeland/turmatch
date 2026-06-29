@@ -1,11 +1,12 @@
 import { MessageCircle, Sparkles } from 'lucide-react'
-import { matches } from '../data/mockData'
+import { useAppState } from '../state/useAppState'
 
 interface MatchesPageProps {
   navigate: (path: string) => void
 }
 
 export function MatchesPage({ navigate }: MatchesPageProps) {
+  const { state } = useAppState()
   return (
     <section className="screen">
       <header className="screen-header">
@@ -17,7 +18,7 @@ export function MatchesPage({ navigate }: MatchesPageProps) {
       </header>
 
       <div className="list-stack">
-        {matches.map((match) => (
+        {state.matches.map((match) => (
           <article className="match-row" key={match.id}>
             <img src={match.avatar} alt="" />
             <div>

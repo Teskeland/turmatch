@@ -9,20 +9,22 @@ import {
   X,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { ads, discoveryProfiles, matches } from '../data/mockData'
 import { AdCard } from '../components/AdCard'
 import { InterestTag } from '../components/InterestTag'
+import { useAppState } from '../state/useAppState'
 
 interface ForYouPageProps {
   navigate: (path: string) => void
 }
 
 export function ForYouPage({ navigate }: ForYouPageProps) {
+  const { state, discoveryProfiles, likeProfile, skipProfile } = useAppState()
   const [profileIndex, setProfileIndex] = useState(0)
   const [feedback, setFeedback] = useState('')
   const [showFilters, setShowFilters] = useState(false)
   const [showInfo, setShowInfo] = useState(false)
-  const profile = discoveryProfiles[profileIndex]
+  const profiles = discoveryProfiles.length > 0 ? discoveryProfiles : []
+  const profile = profiles[profileIndex % Math.max(profiles.length, 1)]
 
   useEffect(() => {
     if (!feedback) return
@@ -32,9 +34,15 @@ export function ForYouPage({ navigate }: ForYouPageProps) {
   }, [feedback])
 
   const chooseProfile = (message: string) => {
+    if (!profile) return
     setFeedback(message)
     setShowInfo(false)
-    setProfileIndex((current) => (current + 1) % discoveryProfiles.length)
+    if (message === 'Hopper videre') {
+      skipProfile(profile.id)
+    } else {
+      likeProfile(profile, message === 'Superlike sendt')
+    }
+    setProfileIndex(0)
   }
 
   return (
@@ -53,7 +61,7 @@ export function ForYouPage({ navigate }: ForYouPageProps) {
         </button>
         <button className="new-matches" type="button" onClick={() => navigate('/matches')}>
           <span>Nye matcher</span>
-          <strong>{matches.length}</strong>
+          <strong>{state.matches.length}</strong>
         </button>
       </header>
 
@@ -66,6 +74,7 @@ export function ForYouPage({ navigate }: ForYouPageProps) {
         </div>
       ) : null}
 
+      {profile ? (
       <article className="profile-card">
         <img className="profile-card__image" src={profile.photo} alt="" />
         <div className="profile-card__distance">
@@ -101,6 +110,13 @@ export function ForYouPage({ navigate }: ForYouPageProps) {
           </div>
         </div>
       </article>
+      ) : (
+        <article className="empty-state-card">
+          <Sparkles size={28} />
+          <h2>Du har sett alle profilene</h2>
+          <p>Nye profiler dukker opp her når flere registrerer seg eller matcher blir nullstilt.</p>
+        </article>
+      )}
 
       <div className="match-actions">
         <button className="round-action round-action--no" type="button" onClick={() => chooseProfile('Hopper videre')} aria-label="Nei">
@@ -116,7 +132,7 @@ export function ForYouPage({ navigate }: ForYouPageProps) {
 
       {feedback ? <div className="action-toast">{feedback}</div> : null}
 
-      <AdCard ad={ads[0]} compact />
+      <AdCard ad={state.ads[0]} compact />
     </section>
   )
 }

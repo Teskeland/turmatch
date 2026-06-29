@@ -2,6 +2,7 @@ import { ArrowLeft, CheckCircle2, Image, UsersRound } from 'lucide-react'
 import { useState } from 'react'
 import { memberAvatars } from '../data/mockData'
 import { AvatarStack } from '../components/AvatarStack'
+import { useAppState } from '../state/useAppState'
 
 interface CreateGroupPageProps {
   navigate: (path: string) => void
@@ -10,9 +11,12 @@ interface CreateGroupPageProps {
 const categories = ['Natur', 'Sport', 'Kreativt', 'Tech', 'Mat']
 
 export function CreateGroupPage({ navigate }: CreateGroupPageProps) {
+  const { createGroup } = useAppState()
   const [name, setName] = useState('Kveldsturer i Oslo')
   const [category, setCategory] = useState('Natur')
+  const [description, setDescription] = useState('For folk som vil møtes etter jobb, ta små turer og bli kjent uten at det må planlegges i ukevis.')
   const [created, setCreated] = useState(false)
+  const [createdGroupId, setCreatedGroupId] = useState('')
 
   return (
     <section className="screen">
@@ -44,7 +48,7 @@ export function CreateGroupPage({ navigate }: CreateGroupPageProps) {
 
         <label>
           Kort beskrivelse
-          <textarea defaultValue="For folk som vil møtes etter jobb, ta små turer og bli kjent uten at det må planlegges i ukevis." />
+          <textarea value={description} onChange={(event) => setDescription(event.target.value)} />
         </label>
 
         <button className="upload-card" type="button">
@@ -55,7 +59,15 @@ export function CreateGroupPage({ navigate }: CreateGroupPageProps) {
           </span>
         </button>
 
-        <button className="pill-button pill-button--primary" type="button" onClick={() => setCreated(true)}>
+        <button
+          className="pill-button pill-button--primary"
+          type="button"
+          onClick={() => {
+            const group = createGroup({ name, category, description })
+            setCreatedGroupId(group.id)
+            setCreated(true)
+          }}
+        >
           Opprett gruppe
         </button>
       </section>
@@ -74,8 +86,8 @@ export function CreateGroupPage({ navigate }: CreateGroupPageProps) {
         </div>
         <AvatarStack avatars={memberAvatars} size="md" />
         {created ? (
-          <button className="settings-row" type="button" onClick={() => navigate('/group/fjellturer')}>
-            Åpne eksempelgruppe
+          <button className="settings-row" type="button" onClick={() => navigate(`/group/${createdGroupId}`)}>
+            Åpne gruppe
           </button>
         ) : null}
       </article>

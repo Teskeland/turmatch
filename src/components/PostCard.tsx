@@ -1,16 +1,20 @@
 import { Bookmark, Heart, MessageCircle, MoreHorizontal, Send } from 'lucide-react'
 import { useState } from 'react'
 import type { FeedPost } from '../types'
+import { useAppState } from '../state/useAppState'
 
 interface PostCardProps {
   post: FeedPost
 }
 
 export function PostCard({ post }: PostCardProps) {
-  const [liked, setLiked] = useState(false)
-  const [saved, setSaved] = useState(false)
+  const { state, togglePostLike, togglePostSaved, reportPost } = useAppState()
   const [commenting, setCommenting] = useState(false)
   const [shared, setShared] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [reported, setReported] = useState(false)
+  const liked = state.likedPostIds.includes(post.id)
+  const saved = state.savedPostIds.includes(post.id)
 
   return (
     <article className="post-card">
@@ -22,10 +26,30 @@ export function PostCard({ post }: PostCardProps) {
             i {post.group} · {post.time}
           </span>
         </div>
-        <button className="icon-button icon-button--flat" type="button" aria-label="Flere valg">
+        <button
+          className={`icon-button icon-button--flat ${menuOpen ? 'is-active' : ''}`}
+          type="button"
+          onClick={() => setMenuOpen((value) => !value)}
+          aria-label="Flere valg"
+        >
           <MoreHorizontal size={19} />
         </button>
       </header>
+
+      {menuOpen ? (
+        <div className="post-menu">
+          <button
+            type="button"
+            onClick={() => {
+              reportPost(post.id, 'Rapportert fra feed')
+              setReported(true)
+              setMenuOpen(false)
+            }}
+          >
+            Rapporter innlegg
+          </button>
+        </div>
+      ) : null}
 
       <p>{post.text}</p>
 
@@ -41,11 +65,11 @@ export function PostCard({ post }: PostCardProps) {
         <button
           className={liked ? 'is-active' : ''}
           type="button"
-          onClick={() => setLiked((value) => !value)}
+          onClick={() => togglePostLike(post.id)}
           aria-label="Lik innlegg"
         >
           <Heart size={21} fill="currentColor" />
-          <span>{post.likes + (liked ? 1 : 0)}</span>
+          <span>{post.likes}</span>
         </button>
         <button type="button" onClick={() => setCommenting((value) => !value)} aria-label="Kommenter">
           <MessageCircle size={21} />
@@ -62,16 +86,22 @@ export function PostCard({ post }: PostCardProps) {
         <button
           className={saved ? 'is-active' : ''}
           type="button"
-          onClick={() => setSaved((value) => !value)}
+          onClick={() => togglePostSaved(post.id)}
           aria-label="Lagre"
         >
           <Bookmark size={21} fill={saved ? 'currentColor' : 'none'} />
         </button>
       </footer>
 
-      {commenting || shared || saved ? (
+      {commenting || shared || saved || reported ? (
         <div className="post-feedback">
-          {commenting ? 'Kommentarfelt åpnet' : shared ? 'Delingsvalg valgt' : 'Innlegg lagret'}
+          {reported
+            ? 'Rapport sendt til admin'
+            : commenting
+              ? 'Kommentarfelt åpnet'
+              : shared
+                ? 'Delingsvalg valgt'
+                : 'Innlegg lagret'}
         </div>
       ) : null}
     </article>

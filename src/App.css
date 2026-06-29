@@ -729,6 +729,7 @@
 .create-group-card,
 .ad-card,
 .info-panel,
+.empty-state-card,
 .edit-panel,
 .membership-panel,
 .settings-row,
@@ -774,6 +775,30 @@
 .create-group-card small {
   color: #a8a2b4;
   font-size: 13px;
+}
+
+.empty-state-card {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  border-radius: 20px;
+  padding: 26px 18px;
+  color: #c984ff;
+  text-align: center;
+}
+
+.empty-state-card h2,
+.empty-state-card p {
+  margin: 0;
+}
+
+.empty-state-card h2 {
+  color: #ffffff;
+  font-size: 20px;
+}
+
+.empty-state-card p {
+  color: #aaa4b5;
 }
 
 .ad-card {
@@ -927,6 +952,23 @@
   line-height: 1.55;
 }
 
+.post-menu {
+  display: flex;
+  justify-content: flex-end;
+  margin: -5px 0 10px;
+}
+
+.post-menu button {
+  min-height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 0 12px;
+  color: #ffc1d4;
+  background: rgba(255, 79, 137, 0.12);
+  font-size: 12px;
+  font-weight: 800;
+}
+
 .post-gallery {
   display: grid;
   grid-template-columns: 1.8fr 0.82fr;
@@ -986,6 +1028,56 @@
   background: rgba(143, 82, 255, 0.14);
   font-size: 12px;
   font-weight: 760;
+}
+
+.composer-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.composer-card > img {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.composer-card textarea {
+  width: 100%;
+  min-height: 76px;
+  border: 0;
+  padding: 0;
+  color: #ffffff;
+  background: transparent;
+  resize: vertical;
+}
+
+.composer-card textarea::placeholder {
+  color: #8e8798;
+}
+
+.composer-card div div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.composer-card div div > button:first-child {
+  min-height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 0 12px;
+  color: #d4c9e2;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 12px;
+  font-weight: 800;
 }
 
 .comment-field,
@@ -1541,6 +1633,25 @@
 
 .registration-summary small {
   color: #aaa4b5;
+}
+
+.form-error {
+  margin: 0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: #ffc1d4;
+  background: rgba(255, 79, 137, 0.12);
+  font-size: 13px;
+}
+
+.inline-link-button {
+  width: max-content;
+  justify-self: center;
+  border: 0;
+  padding: 4px 6px;
+  color: #d49cff;
+  background: transparent;
+  font-weight: 800;
 }
 
 .upload-card {

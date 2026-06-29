@@ -1,8 +1,8 @@
 import { ChevronRight, Search, UsersRound } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { ads, groups } from '../data/mockData'
 import { AdCard } from '../components/AdCard'
 import { GroupCard } from '../components/GroupCard'
+import { useAppState } from '../state/useAppState'
 
 interface ExplorePageProps {
   navigate: (path: string) => void
@@ -11,13 +11,14 @@ interface ExplorePageProps {
 const filters = ['Grupper', 'Alle', 'Natur', 'Sport', 'Kreativt', 'Tech', 'Mat']
 
 export function ExplorePage({ navigate }: ExplorePageProps) {
+  const { state } = useAppState()
   const [activeFilter, setActiveFilter] = useState('Grupper')
   const [query, setQuery] = useState('')
 
   const visibleGroups = useMemo(() => {
     const normalizedQuery = query.toLowerCase().trim()
 
-    return groups.filter((group) => {
+    return state.groups.filter((group) => {
       const matchesFilter =
         activeFilter === 'Grupper' || activeFilter === 'Alle' || group.category === activeFilter
       const matchesQuery =
@@ -26,7 +27,7 @@ export function ExplorePage({ navigate }: ExplorePageProps) {
 
       return matchesFilter && matchesQuery
     })
-  }, [activeFilter, query])
+  }, [activeFilter, query, state.groups])
 
   return (
     <section className="screen">
@@ -79,7 +80,7 @@ export function ExplorePage({ navigate }: ExplorePageProps) {
         ))}
       </div>
 
-      <AdCard ad={ads[1]} compact />
+      <AdCard ad={state.ads[1] ?? state.ads[0]} compact />
 
       <button className="create-group-card" type="button" onClick={() => navigate('/groups/new')}>
         <span className="create-group-card__icon">

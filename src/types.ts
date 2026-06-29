@@ -114,3 +114,39 @@ export interface ReportedPost {
   reason: string
   status: 'Ny' | 'Godkjent' | 'Skjult'
 }
+
+export interface AppUser {
+  id: string
+  name: string
+  email: string
+  password: string
+  age: number
+  bio: string
+  location: string
+  photo: string
+  membership: MembershipTier
+  interests: string[]
+  status: 'Aktiv' | 'Deaktivert'
+  createdAt: string
+  reports: number
+  verified: boolean
+  isAdmin: boolean
+}
+
+export interface AppState {
+  users: AppUser[]
+  currentUserId: string | null
+  groups: Group[]
+  posts: FeedPost[]
+  matches: Match[]
+  conversations: Conversation[]
+  notifications: NotificationItem[]
+  ads: Ad[]
+  reportedPosts: ReportedPost[]
+  joinedGroupIds: string[]
+  likedPostIds: string[]
+  savedPostIds: string[]
+  readNotificationIds: string[]
+  skippedProfileIds: string[]
+  likedProfileIds: string[]
+}

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { AdCard } from '../components/AdCard'
 import { AvatarStack } from '../components/AvatarStack'
 import { PostCard } from '../components/PostCard'
-import { ads, feedPosts, groups } from '../data/mockData'
+import { useAppState } from '../state/useAppState'
 
 interface GroupPageProps {
   groupId: string
@@ -18,16 +18,20 @@ const events = [
 ]
 
 export function GroupPage({ groupId, navigate }: GroupPageProps) {
+  const { state, currentUser, toggleJoinGroup, addPostComment, createPost } = useAppState()
   const [activeTab, setActiveTab] = useState('Aktivitet')
-  const [joined, setJoined] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [comment, setComment] = useState('')
+  const [postText, setPostText] = useState('')
   const [localComments, setLocalComments] = useState<string[]>([])
-  const group = groups.find((item) => item.id === groupId) ?? groups[0]
+  const group = state.groups.find((item) => item.id === groupId) ?? state.groups[0]
+  const joined = state.joinedGroupIds.includes(group.id)
+  const groupPosts = state.posts.filter((post) => post.group === group.name || group.id === 'fjellturer')
 
   const submitComment = () => {
     if (!comment.trim()) return
     setLocalComments((items) => [comment.trim(), ...items])
+    addPostComment(groupPosts[0]?.id ?? state.posts[0]?.id, comment)
     setComment('')
   }
 
@@ -40,7 +44,7 @@ export function GroupPage({ groupId, navigate }: GroupPageProps) {
           <button className="icon-button icon-button--glass" type="button" onClick={() => navigate('/explore')} aria-label="Tilbake">
             <ArrowLeft size={22} />
           </button>
-          <button className="pill-button pill-button--primary" type="button" onClick={() => setJoined((value) => !value)}>
+          <button className="pill-button pill-button--primary" type="button" onClick={() => toggleJoinGroup(group.id)}>
             {joined ? (
               <>
                 <Check size={16} /> Medlem
@@ -85,9 +89,34 @@ export function GroupPage({ groupId, navigate }: GroupPageProps) {
 
       {activeTab === 'Aktivitet' ? (
         <div className="feed-stack">
-          <PostCard post={feedPosts[0]} />
-          <AdCard ad={ads[2]} />
-          {feedPosts.slice(1).map((post) => (
+          <article className="composer-card">
+            <img src={currentUser?.photo ?? group.avatars[0]} alt="" />
+            <div>
+              <textarea
+                value={postText}
+                onChange={(event) => setPostText(event.target.value)}
+                placeholder={currentUser ? `Del noe i ${group.name}` : 'Logg inn for å publisere'}
+                disabled={!currentUser}
+              />
+              <div>
+                <button type="button">Bilde</button>
+                <button
+                  className="pill-button pill-button--primary"
+                  type="button"
+                  disabled={!currentUser || !postText.trim()}
+                  onClick={() => {
+                    createPost({ groupId: group.id, text: postText })
+                    setPostText('')
+                  }}
+                >
+                  Publiser
+                </button>
+              </div>
+            </div>
+          </article>
+          <PostCard post={groupPosts[0] ?? state.posts[0]} />
+          <AdCard ad={state.ads[2] ?? state.ads[0]} />
+          {groupPosts.slice(1).map((post) => (
             <PostCard post={post} key={post.id} />
           ))}
           {localComments.map((item) => (

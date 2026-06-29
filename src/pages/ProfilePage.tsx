@@ -1,20 +1,56 @@
 import { Camera, ChevronRight, MapPin, Settings, ShieldCheck } from 'lucide-react'
-import { useState } from 'react'
-import { currentProfile, memberships } from '../data/mockData'
+import { useEffect, useState } from 'react'
+import { memberships } from '../data/mockData'
 import { InterestTag } from '../components/InterestTag'
 import type { MembershipTier } from '../types'
+import { useAppState } from '../state/useAppState'
 
 interface ProfilePageProps {
   navigate: (path: string) => void
 }
 
 export function ProfilePage({ navigate }: ProfilePageProps) {
+  const {
+    currentUser,
+    currentProfile,
+    updateCurrentUser,
+    setCurrentMembership,
+    logout,
+    resetLocalData,
+  } = useAppState()
   const [editing, setEditing] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [membership, setMembership] = useState<MembershipTier>(currentProfile.membership)
-  const [name, setName] = useState(currentProfile.name)
-  const [bio, setBio] = useState(currentProfile.bio)
+  const [membership, setMembership] = useState<MembershipTier>(currentUser?.membership ?? 'Gratis')
+  const [name, setName] = useState(currentUser?.name ?? '')
+  const [bio, setBio] = useState(currentUser?.bio ?? '')
   const [photoNotice, setPhotoNotice] = useState('')
+
+  useEffect(() => {
+    setMembership(currentUser?.membership ?? 'Gratis')
+    setName(currentUser?.name ?? '')
+    setBio(currentUser?.bio ?? '')
+  }, [currentUser])
+
+  if (!currentUser || !currentProfile) {
+    return (
+      <section className="screen">
+        <header className="screen-header">
+          <div>
+            <span className="eyebrow">Din konto</span>
+            <h1>Profil</h1>
+          </div>
+        </header>
+        <article className="empty-state-card">
+          <Settings size={28} />
+          <h2>Du er ikke logget inn</h2>
+          <p>Registrer deg eller logg inn for å lagre profil, matcher og meldinger.</p>
+          <button className="pill-button pill-button--primary" type="button" onClick={() => navigate('/register')}>
+            Registrer deg
+          </button>
+        </article>
+      </section>
+    )
+  }
 
   return (
     <section className="screen">
@@ -40,6 +76,18 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
           <button type="button" onClick={() => navigate('/register')}>
             Registrering
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              logout()
+              navigate('/profile')
+            }}
+          >
+            Logg ut
+          </button>
+          <button type="button" onClick={resetLocalData}>
+            Nullstill data
+          </button>
           <button type="button" onClick={() => navigate('/admin')}>
             Admin
           </button>
@@ -53,19 +101,19 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
           onClick={() => setPhotoNotice('Nytt bilde valgt i mockflyten')}
           aria-label="Bytt profilbilde"
         >
-          <img src={currentProfile.photo} alt="" />
+          <img src={currentUser.photo} alt="" />
           <span>
             <Camera size={17} />
           </span>
         </button>
         <div>
           <h2>
-            {name}, {currentProfile.age}
+            {name}, {currentUser.age}
           </h2>
           <p>{bio}</p>
           <span>
             <MapPin size={15} />
-            {currentProfile.location}
+            {currentUser.location}
           </span>
           {photoNotice ? <small className="inline-note">{photoNotice}</small> : null}
         </div>
@@ -81,7 +129,14 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
             Bio
             <textarea value={bio} onChange={(event) => setBio(event.target.value)} />
           </label>
-          <button className="pill-button pill-button--primary" type="button" onClick={() => setEditing(false)}>
+          <button
+            className="pill-button pill-button--primary"
+            type="button"
+            onClick={() => {
+              updateCurrentUser({ name, bio })
+              setEditing(false)
+            }}
+          >
             Lagre profil
           </button>
         </section>
@@ -105,7 +160,10 @@ export function ProfilePage({ navigate }: ProfilePageProps) {
           <button
             className={`membership-card membership-card--${plan.tone} ${membership === tier ? 'is-active' : ''}`}
             type="button"
-            onClick={() => setMembership(tier as MembershipTier)}
+            onClick={() => {
+              setMembership(tier as MembershipTier)
+              setCurrentMembership(tier as MembershipTier)
+            }}
             key={tier}
           >
             <div>

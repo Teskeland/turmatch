@@ -1,6 +1,6 @@
 import { Send } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
-import { conversations } from '../data/mockData'
+import { useEffect, useState } from 'react'
+import { useAppState } from '../state/useAppState'
 
 interface MessagesPageProps {
   path: string
@@ -8,30 +8,24 @@ interface MessagesPageProps {
 }
 
 export function MessagesPage({ path, navigate }: MessagesPageProps) {
+  const { state, sendMessage, markConversationRead } = useAppState()
   const routeId = path.replace('/messages/', '')
-  const initialId = routeId && routeId !== '/messages' ? routeId : conversations[0].id
+  const initialId = routeId && routeId !== '/messages' ? routeId : state.conversations[0].id
   const [selectedId, setSelectedId] = useState(initialId)
   const [draft, setDraft] = useState('')
-  const [sentMessages, setSentMessages] = useState<Record<string, string[]>>({})
 
   useEffect(() => {
     if (routeId && routeId !== '/messages') {
       setSelectedId(routeId)
+      markConversationRead(routeId)
     }
-  }, [routeId])
+  }, [markConversationRead, routeId])
 
-  const selected = conversations.find((conversation) => conversation.id === selectedId) ?? conversations[0]
-  const visibleMessages = useMemo(
-    () => [...selected.messages, ...(sentMessages[selected.id] ?? []).map((text, index) => ({ id: `local-${index}-${text}`, from: 'me' as const, text }))],
-    [selected, sentMessages],
-  )
+  const selected = state.conversations.find((conversation) => conversation.id === selectedId) ?? state.conversations[0]
 
-  const sendMessage = () => {
+  const sendDraft = () => {
     if (!draft.trim()) return
-    setSentMessages((items) => ({
-      ...items,
-      [selected.id]: [...(items[selected.id] ?? []), draft.trim()],
-    }))
+    sendMessage(selected.id, draft)
     setDraft('')
   }
 
@@ -45,7 +39,7 @@ export function MessagesPage({ path, navigate }: MessagesPageProps) {
       </header>
 
       <div className="conversation-list">
-        {conversations.map((conversation) => (
+        {state.conversations.map((conversation) => (
           <button
             className={`conversation-row ${selected.id === conversation.id ? 'is-active' : ''}`}
             type="button"
@@ -59,7 +53,7 @@ export function MessagesPage({ path, navigate }: MessagesPageProps) {
             </span>
             <span className="conversation-row__meta">
               <small>{conversation.time}</small>
-              {conversation.unread > 0 && selected.id !== conversation.id ? <b>{conversation.unread}</b> : null}
+              {conversation.unread > 0 && selected?.id !== conversation.id ? <b>{conversation.unread}</b> : null}
             </span>
           </button>
         ))}
@@ -67,14 +61,14 @@ export function MessagesPage({ path, navigate }: MessagesPageProps) {
 
       <article className="chat-panel">
         <header>
-          <img src={selected.avatar} alt="" />
+          <img src={selected?.avatar} alt="" />
           <div>
-            <h2>{selected.name}</h2>
+            <h2>{selected?.name}</h2>
             <span>Matcher på felles interesser</span>
           </div>
         </header>
         <div className="chat-bubbles">
-          {visibleMessages.map((message) => (
+          {selected?.messages.map((message) => (
             <p className={message.from === 'me' ? 'is-me' : ''} key={message.id}>
               {message.text}
             </p>
@@ -85,12 +79,12 @@ export function MessagesPage({ path, navigate }: MessagesPageProps) {
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === 'Enter') sendMessage()
+              if (event.key === 'Enter') sendDraft()
             }}
             placeholder="Skriv en melding ..."
             aria-label="Skriv en melding"
           />
-          <button type="button" onClick={sendMessage} aria-label="Send melding">
+          <button type="button" onClick={sendDraft} aria-label="Send melding">
             <Send size={18} />
           </button>
         </label>
