@@ -1,9 +1,8 @@
 .prototype-page {
   min-height: 100svh;
   display: grid;
-  grid-template-rows: auto 1fr;
+  place-items: center;
   justify-items: center;
-  gap: 22px;
   padding: 28px 18px 24px;
   overflow-x: hidden;
 }
@@ -147,6 +146,149 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.35);
   z-index: 12;
+}
+
+.welcome-screen {
+  display: grid;
+  align-content: space-between;
+  min-height: calc(100% - 42px);
+  gap: 28px;
+  padding-bottom: 34px;
+}
+
+.welcome-screen__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.welcome-screen__brand .app-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+}
+
+.welcome-screen__brand .app-logo__dot {
+  width: 10px;
+  height: 10px;
+  top: 16px;
+}
+
+.welcome-screen__brand .app-logo__dot--purple {
+  left: 19px;
+}
+
+.welcome-screen__brand .app-logo__dot--orange {
+  right: 18px;
+}
+
+.welcome-screen__brand .app-logo__body {
+  width: 18px;
+  height: 31px;
+  top: 29px;
+}
+
+.welcome-screen__brand .app-logo__body--left {
+  left: 22px;
+}
+
+.welcome-screen__brand .app-logo__body--right {
+  right: 21px;
+}
+
+.welcome-screen__brand span {
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 850;
+}
+
+.welcome-hero {
+  display: grid;
+  gap: 16px;
+}
+
+.welcome-hero__icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #8e52ff, #ff4f89);
+  box-shadow: 0 18px 44px rgba(255, 79, 137, 0.26);
+}
+
+.welcome-hero h1,
+.welcome-hero p {
+  margin: 0;
+}
+
+.welcome-hero h1 {
+  color: #ffffff;
+  font-size: 37px;
+  line-height: 1.04;
+  font-weight: 850;
+}
+
+.welcome-hero p {
+  color: #b9b3c7;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.welcome-actions {
+  display: grid;
+  gap: 12px;
+}
+
+.welcome-action {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 13px;
+  min-height: 72px;
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 20px;
+  padding: 12px 14px;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.065);
+  text-align: left;
+}
+
+.welcome-action--primary {
+  border-color: rgba(255, 94, 145, 0.45);
+  background: linear-gradient(135deg, rgba(142, 82, 255, 0.9), rgba(255, 79, 137, 0.86));
+  box-shadow: 0 18px 46px rgba(142, 82, 255, 0.2);
+}
+
+.welcome-action svg {
+  color: currentColor;
+}
+
+.welcome-action span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.welcome-action strong {
+  font-size: 16px;
+}
+
+.welcome-action small {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.welcome-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #a9a3b7;
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .status-bar {

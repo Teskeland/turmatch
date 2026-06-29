@@ -24,7 +24,7 @@ export function LoginPage({ navigate }: LoginPageProps) {
   return (
     <section className="screen">
       <header className="screen-header screen-header--inline">
-        <button className="icon-button icon-button--flat" type="button" onClick={() => navigate('/profile')} aria-label="Tilbake">
+        <button className="icon-button icon-button--flat" type="button" onClick={() => navigate('/')} aria-label="Tilbake">
           <ArrowLeft size={22} />
         </button>
         <div>

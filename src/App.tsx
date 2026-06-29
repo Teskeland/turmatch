@@ -14,6 +14,7 @@ import { MessagesPage } from './pages/MessagesPage'
 import { NotificationsPage } from './pages/NotificationsPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { RegistrationPage } from './pages/RegistrationPage'
+import { WelcomePage } from './pages/WelcomePage'
 import { useAppState } from './state/useAppState'
 import type { AppRoute } from './types'
 
@@ -34,7 +35,6 @@ function toBrowserPath(pathname: string) {
 
 function normalizePath(pathname: string) {
   const appPath = stripBasePath(pathname)
-  if (appPath === '/') return '/for-deg'
   return appPath
 }
 
@@ -82,6 +82,7 @@ interface PrototypeProps {
 }
 
 function Prototype({ path, navigate, children }: PrototypeProps) {
+  const isAuthFlow = path === '/' || path.startsWith('/login') || path.startsWith('/register')
   const activeRoute = useMemo<AppRoute>(() => {
     if (path.startsWith('/explore') || path.startsWith('/group') || path.startsWith('/groups')) return '/explore'
     if (path.startsWith('/messages')) return '/messages'
@@ -92,32 +93,11 @@ function Prototype({ path, navigate, children }: PrototypeProps) {
 
   return (
     <main className="prototype-page">
-      <header className="landing-header">
-        <AppLogo />
-        <div>
-          <h1>
-            Finn mennesker. Del interesser. Skap <span>ekte forbindelser.</span>
-          </h1>
-          <p>Oppdag personer og fellesskap som matcher dine interesser.</p>
-          <div className="landing-actions">
-            <button className="pill-button pill-button--primary" type="button" onClick={() => navigate('/register')}>
-              Registrer deg
-            </button>
-            <button className="pill-button pill-button--ghost" type="button" onClick={() => navigate('/login')}>
-              Logg inn
-            </button>
-            <button className="pill-button pill-button--ghost" type="button" onClick={() => navigate('/admin')}>
-              Admin
-            </button>
-          </div>
-        </div>
-      </header>
-
       <section className="phone-shell" aria-label="Turmatch prototype">
         <div className="phone-screen">
           <StatusBar />
           {children ?? <RenderRoute path={path} navigate={navigate} />}
-          <BottomNav activeRoute={activeRoute} navigate={navigate} />
+          {isAuthFlow ? null : <BottomNav activeRoute={activeRoute} navigate={navigate} />}
         </div>
       </section>
     </main>
@@ -148,6 +128,8 @@ function AdminDenied({ navigate }: { navigate: (path: string) => void }) {
 }
 
 function RenderRoute({ path, navigate }: PrototypeProps) {
+  if (path === '/') return <WelcomePage navigate={navigate} />
+
   if (path.startsWith('/groups/new')) {
     return <CreateGroupPage navigate={navigate} />
   }
